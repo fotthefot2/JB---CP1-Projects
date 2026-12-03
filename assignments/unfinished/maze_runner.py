@@ -1,5 +1,3 @@
-# for general use homework
-
 #judah beagley, period one, maze runner
 import random
 import turtle as mazer
