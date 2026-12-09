@@ -1,0 +1,55 @@
+judah beagley, period 1, final project
+IMPORT turtle as final_scene
+(the following functions are all the rooms)
+FUNCTION start
+    DISPLAY "The trail is ahead of you. The rest is pine trees. Only one way."
+    while true loop
+        IF INPUT "your options are: \n 1.Outside \n what do you choose? " == "1":
+            CALL Outside
+            end loop
+        ELSE:
+            DISPLAY "not a valid room"
+FUNCTION Outside
+    DISPLAY "You're here. There still isn't much to see other than the house and garage. The garage is open and the house door is cracked.
+    while true loop
+        VARIABLE choice = INPUT "your options are: \n 1.house \n 2.garage \n 3.start \n what do you choose? "
+        IF choice == "1":
+            CALL house
+            break
+        ELIF choice == "2":
+            CALL garage
+            break
+        ELIF choice == "3":
+            CALL start
+            break
+        ELSE:
+            DISPLAY "not a valid room"
+(okay this is taking too long to make every room. im just going to say around what every room will do)
+FUNCTION house
+    DISPLAY "explaining what the scene is"
+    INPUT "giving the options upstairs basement(locked) and outside"
+    whatever they choose they go to that function.
+FUNCTION garage(paint)
+    DISPLAY "explaining what the scene is"
+    INPUT "explaining the items in the room(paint bucket and brush)"
+    if they pick up the paint bucket and brush, they will have it and paint = true
+    INPUT "giving the options car and outside"
+    whatever they choose they go to that function.
+FUNCTION car(spider, basement_key)
+    DISPLAY explaining the the scene is
+    INPUT explaining the items in the room(key)
+    if they pick up the key, start a fight with the spider using a function.
+    if the spider is defeated, they get the basement_key and basement_key = true and spider = true
+    INPUT giving the options garage
+    whatever they choose they go to that function.
+FUNCTION basement_locked
+    DISPLAY explaining what the scene is
+    if they have the car_key, they will have the option to unlock the door.
+    if they unlock the door, return true
+FUNCTION basement_second_locked
+    DISPLAY explaining what the scene is
+    if they have the attic_key, they will have the option to unlock the door. 
+    if they unlock the door, return true
+FUNCTION basement
+    this is where i would do the turtle final_scene or just explain in great detail. i might also just have it open up a web page that shows the scene.
+    
