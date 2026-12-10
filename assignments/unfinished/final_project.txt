@@ -1,18 +1,143 @@
 judah beagley, period 1, final project
 IMPORT turtle as final_scene
-(the following functions are all the rooms)
-FUNCTION start
+
+# ==========================================
+# ITEM LIBRARY & INVENTORY SYSTEM
+# ==========================================
+VARIABLE item_catalog = {
+    "paint": {name: "paint bucket and brush", consumable: false, damage: 0},
+    "car_key": {name: "key", consumable: false, damage: 0},
+    "basement_key": {name: "basement key", consumable: false, damage: 0},
+    "rotten_pickle": {name: "rotten pickle", consumable: true, damage: 999},
+    "attic_key": {name: "attic key", consumable: false, damage: 0}
+}
+LIST picked_up_items = []
+LIST inventory = []
+
+# ==========================================
+# GAME STATE FLAGS
+# ==========================================
+VARIABLE spider_defeated = false
+VARIABLE trash_defeated = false
+VARIABLE basement_door_1_unlocked = false
+VARIABLE basement_door_2_unlocked = false
+
+FUNCTION can_pick_up(item_id):
+    IF item_id IN picked_up_items:
+        DISPLAY "you already picked that up."
+        RETURN false
+    ELSE:
+        RETURN true
+
+FUNCTION pick_up(item_id):
+    IF CALL can_pick_up(item_id):
+        ADD item_id TO picked_up_items
+        ADD item_id TO inventory
+        DISPLAY "you picked up the " + item_catalog[item_id].name + "."
+        RETURN true
+    ELSE:
+        RETURN false
+
+FUNCTION has_item(item_id):
+    IF item_id IN inventory:
+        RETURN true
+    ELSE:
+        RETURN false
+
+FUNCTION use_item(item_id):
+    IF CALL has_item(item_id):
+        DISPLAY "you used the " + item_catalog[item_id].name + "."
+        IF item_catalog[item_id].consumable == true:
+            REMOVE item_id FROM inventory
+        RETURN true
+    ELSE:
+        DISPLAY "you don't have that item."
+        RETURN false
+
+FUNCTION show_inventory:
+    IF LENGTH(inventory) == 0:
+        DISPLAY "your inventory is empty."
+    ELSE:
+        DISPLAY "inventory:"
+        FOR EACH item_id IN inventory:
+            DISPLAY "- " + item_catalog[item_id].name
+
+# ==========================================
+# FIGHT FUNCTIONS
+# ==========================================
+FUNCTION fight_spider:
+    DISPLAY "a giant spider drops onto the dashboard!"
+    VARIABLE spider_hp = 50
+    VARIABLE player_hp = 100
+    while spider_hp > 0 AND player_hp > 0 loop
+        VARIABLE action = INPUT "spider hp: " + spider_hp + " | your hp: " + player_hp + "\n 1. attack \n 2. use rotten pickle \n what do you do? "
+        IF action == "1":
+            spider_hp = spider_hp - 25
+            DISPLAY "you hit the spider for 25 damage!"
+        ELIF action == "2":
+            IF CALL use_item("rotten_pickle"):
+                spider_hp = spider_hp - item_catalog["rotten_pickle"].damage
+                DISPLAY "the rotten pickle melts the spider!"
+        ELSE:
+            DISPLAY "not a valid move"
+
+        IF spider_hp > 0:
+            player_hp = player_hp - 15
+            DISPLAY "the spider bites you for 15 damage!"
+
+    IF player_hp <= 0:
+        DISPLAY "you lost to the spider! game over."
+        CALL start_game
+    ELSE:
+        DISPLAY "you defeated the spider!"
+        spider_defeated = true
+
+FUNCTION fight_trash:
+    DISPLAY "a pile of trash comes alive in room 2!"
+    VARIABLE trash_hp = 100
+    VARIABLE player_hp = 100
+    while trash_hp > 0 AND player_hp > 0 loop
+        VARIABLE action = INPUT "trash hp: " + trash_hp + " | your hp: " + player_hp + "\n 1. attack \n 2. use rotten pickle \n what do you do? "
+        IF action == "1":
+            trash_hp = trash_hp - 20
+            DISPLAY "you kick the trash pile for 20 damage!"
+        ELIF action == "2":
+            IF CALL use_item("rotten_pickle"):
+                trash_hp = trash_hp - item_catalog["rotten_pickle"].damage
+                DISPLAY "the rotten pickle obliterates the trash monster!"
+        ELSE:
+            DISPLAY "not a valid move"
+
+        IF trash_hp > 0:
+            player_hp = player_hp - 15
+            DISPLAY "the trash hits you for 15 damage!"
+
+    IF player_hp <= 0:
+        DISPLAY "you lost to the trash! game over."
+        CALL start_game
+    ELSE:
+        DISPLAY "you defeated the trash!"
+        trash_defeated = true
+
+# ==========================================
+# ROOMS
+# ==========================================
+FUNCTION start:
     DISPLAY "The trail is ahead of you. The rest is pine trees. Only one way."
     while true loop
-        IF INPUT "your options are: \n 1.Outside \n what do you choose? " == "1":
+        VARIABLE choice = INPUT "your options are: \n 1. Outside \n 2. inventory \n what do you choose? "
+        IF choice == "1":
             CALL Outside
-            end loop
+            break
+        ELIF choice == "2":
+            CALL show_inventory
         ELSE:
             DISPLAY "not a valid room"
-FUNCTION Outside
-    DISPLAY "You're here. There still isn't much to see other than the house and garage. The garage is open and the house door is cracked.
+
+FUNCTION Outside:
+    DISPLAY "You're here. There still isn't much to see other than the house and garage. The garage is open and the house door is cracked."
     while true loop
-        VARIABLE choice = INPUT "your options are: \n 1.house \n 2.garage \n 3.start \n what do you choose? "
+        VARIABLE choice = INPUT "your options are: \n 1. house \n 2. garage \n 3. start \n 4. inventory \n what do you choose? "
         IF choice == "1":
             CALL house
             break
@@ -22,34 +147,220 @@ FUNCTION Outside
         ELIF choice == "3":
             CALL start
             break
+        ELIF choice == "4":
+            CALL show_inventory
         ELSE:
             DISPLAY "not a valid room"
-(okay this is taking too long to make every room. im just going to say around what every room will do)
-FUNCTION house
-    DISPLAY "explaining what the scene is"
-    INPUT "giving the options upstairs basement(locked) and outside"
-    whatever they choose they go to that function.
-FUNCTION garage(paint)
-    DISPLAY "explaining what the scene is"
-    INPUT "explaining the items in the room(paint bucket and brush)"
-    if they pick up the paint bucket and brush, they will have it and paint = true
-    INPUT "giving the options car and outside"
-    whatever they choose they go to that function.
-FUNCTION car(spider, basement_key)
-    DISPLAY explaining the the scene is
-    INPUT explaining the items in the room(key)
-    if they pick up the key, start a fight with the spider using a function.
-    if the spider is defeated, they get the basement_key and basement_key = true and spider = true
-    INPUT giving the options garage
-    whatever they choose they go to that function.
-FUNCTION basement_locked
-    DISPLAY explaining what the scene is
-    if they have the car_key, they will have the option to unlock the door.
-    if they unlock the door, return true
-FUNCTION basement_second_locked
-    DISPLAY explaining what the scene is
-    if they have the attic_key, they will have the option to unlock the door. 
-    if they unlock the door, return true
-FUNCTION basement
-    this is where i would do the turtle final_scene or just explain in great detail. i might also just have it open up a web page that shows the scene.
-    
+
+FUNCTION house:
+    DISPLAY "You step inside the dark, dusty house."
+    while true loop
+        VARIABLE choice = INPUT "your options are: \n 1. upstairs \n 2. basement (locked) \n 3. outside \n 4. inventory \n what do you choose? "
+        IF choice == "1":
+            CALL upstairs
+            break
+        ELIF choice == "2":
+            IF CALL basement_locked:
+                IF CALL basement_second_locked:
+                    CALL basement
+                    break
+        ELIF choice == "3":
+            CALL Outside
+            break
+        ELIF choice == "4":
+            CALL show_inventory
+        ELSE:
+            DISPLAY "not a valid room"
+
+FUNCTION garage:
+    DISPLAY "You walk into the cluttered garage. There's an old car parked inside."
+    IF NOT "paint" IN picked_up_items:
+        IF INPUT "you see a paint bucket and brush. pick them up? (yes/no): " == "yes":
+            CALL pick_up("paint")
+    ELSE:
+        DISPLAY "nothing left to pick up here."
+
+    while true loop
+        VARIABLE choice = INPUT "your options are: \n 1. car \n 2. outside \n 3. inventory \n what do you choose? "
+        IF choice == "1":
+            CALL car
+            break
+        ELIF choice == "2":
+            CALL Outside
+            break
+        ELIF choice == "3":
+            CALL show_inventory
+        ELSE:
+            DISPLAY "not a valid room"
+
+FUNCTION car:
+    DISPLAY "You open the creaky car door and look inside."
+    IF NOT "car_key" IN picked_up_items:
+        IF INPUT "you see a key on the seat. pick it up? (yes/no): " == "yes":
+            IF CALL pick_up("car_key"):
+                CALL fight_spider
+                IF spider_defeated == true:
+                    CALL pick_up("basement_key")
+    ELSE:
+        DISPLAY "you already got the key here and handled the spider."
+
+    while true loop
+        VARIABLE choice = INPUT "your options are: \n 1. garage \n 2. inventory \n what do you choose? "
+        IF choice == "1":
+            CALL garage
+            break
+        ELIF choice == "2":
+            CALL show_inventory
+        ELSE:
+            DISPLAY "not a valid room"
+
+FUNCTION basement_locked:
+    IF basement_door_1_unlocked == true:
+        RETURN true
+    DISPLAY "You reach the first basement door. It has a heavy keyhole."
+    IF CALL has_item("basement_key"):
+        IF INPUT "unlock the first basement door? (yes/no): " == "yes":
+            basement_door_1_unlocked = true
+            DISPLAY "first door unlocked!"
+            RETURN true
+    ELSE:
+        DISPLAY "it's locked. you need the basement key."
+    RETURN false
+
+FUNCTION basement_second_locked:
+    IF basement_door_2_unlocked == true:
+        RETURN true
+    DISPLAY "Right behind it is a second locked door with a small keyhole."
+    IF CALL has_item("attic_key"):
+        IF INPUT "unlock the second basement door? (yes/no): " == "yes":
+            basement_door_2_unlocked = true
+            DISPLAY "second door unlocked!"
+            RETURN true
+    ELSE:
+        DISPLAY "it's locked. you need the attic key."
+    RETURN false
+
+FUNCTION basement:
+    DISPLAY "You descend into the basement and reach the final scene!"
+    # draw final_scene with turtle or open webpage here
+    DISPLAY "congratulations, you beat the game!"
+    END GAME
+
+FUNCTION upstairs:
+    DISPLAY "You are at the top of the stairs in the upstairs hallway."
+    while true loop
+        VARIABLE choice = INPUT "your options are: \n 1. room 1 \n 2. kitchen \n 3. attic \n 4. house (downstairs) \n 5. inventory \n what do you choose? "
+        IF choice == "1":
+            CALL room_1
+            break
+        ELIF choice == "2":
+            CALL kitchen
+            break
+        ELIF choice == "3":
+            CALL attic
+            break
+        ELIF choice == "4":
+            CALL house
+            break
+        ELIF choice == "5":
+            CALL show_inventory
+        ELSE:
+            DISPLAY "not a valid room"
+
+FUNCTION kitchen:
+    DISPLAY "You enter the messy kitchen. Something smells awful."
+    IF NOT "rotten_pickle" IN picked_up_items:
+        IF INPUT "you see a rotten pickle (heavy damage once). pick it up? (yes/no): " == "yes":
+            CALL pick_up("rotten_pickle")
+    ELSE:
+        DISPLAY "no rotten pickle left here."
+
+    while true loop
+        VARIABLE choice = INPUT "your options are: \n 1. upstairs \n 2. inventory \n what do you choose? "
+        IF choice == "1":
+            CALL upstairs
+            break
+        ELIF choice == "2":
+            CALL show_inventory
+        ELSE:
+            DISPLAY "not a valid room"
+
+FUNCTION room_1:
+    DISPLAY "You are in room 1. It looks like a dusty bedroom."
+    while true loop
+        VARIABLE choice = INPUT "your options are: \n 1. bathroom \n 2. upstairs \n 3. inventory \n what do you choose? "
+        IF choice == "1":
+            CALL bathroom
+            break
+        ELIF choice == "2":
+            CALL upstairs
+            break
+        ELIF choice == "3":
+            CALL show_inventory
+        ELSE:
+            DISPLAY "not a valid room"
+
+FUNCTION bathroom:
+    DISPLAY "You are in the bathroom. The mirror is cracked."
+    while true loop
+        VARIABLE choice = INPUT "your options are: \n 1. room 2 \n 2. room 1 \n 3. inventory \n what do you choose? "
+        IF choice == "1":
+            CALL room_2
+            break
+        ELIF choice == "2":
+            CALL room_1
+            break
+        ELIF choice == "3":
+            CALL show_inventory
+        ELSE:
+            DISPLAY "not a valid room"
+
+FUNCTION room_2:
+    DISPLAY "You enter room 2."
+    IF trash_defeated == false:
+        CALL fight_trash
+
+    while true loop
+        VARIABLE choice = INPUT "your options are: \n 1. bathroom \n 2. inventory \n what do you choose? "
+        IF choice == "1":
+            CALL bathroom
+            break
+        ELIF choice == "2":
+            CALL show_inventory
+        ELSE:
+            DISPLAY "not a valid room"
+
+FUNCTION attic:
+    DISPLAY "You climb up into the creaky attic."
+    IF NOT "attic_key" IN picked_up_items:
+        IF INPUT "you see a small key on an old box. take the attic key? (yes/no): " == "yes":
+            CALL pick_up("attic_key")
+    ELSE:
+        DISPLAY "you already took the attic key."
+
+    while true loop
+        VARIABLE choice = INPUT "your options are: \n 1. upstairs \n 2. inventory \n what do you choose? "
+        IF choice == "1":
+            CALL upstairs
+            break
+        ELIF choice == "2":
+            CALL show_inventory
+        ELSE:
+            DISPLAY "not a valid room"
+
+# ==========================================
+# START THE GAME
+# ==========================================
+FUNCTION start_game:
+    # reset everything if starting or restarting after game over
+    picked_up_items = []
+    inventory = []
+    spider_defeated = false
+    trash_defeated = false
+    basement_door_1_unlocked = false
+    basement_door_2_unlocked = false
+    DISPLAY "=== WELCOME TO THE GAME ==="
+    CALL start
+
+CALL start_game
+#dang if i did one line of code every day, i would be done by the end of the year around
