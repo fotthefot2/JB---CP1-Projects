@@ -6,7 +6,6 @@ IMPORT turtle as final_scene
 # ==========================================
 VARIABLE item_catalog = {
     "paint": {name: "paint bucket and brush", consumable: false, damage: 0},
-    "car_key": {name: "key", consumable: false, damage: 0},
     "basement_key": {name: "basement key", consumable: false, damage: 0},
     "rotten_pickle": {name: "rotten pickle", consumable: true, damage: 999},
     "attic_key": {name: "attic key", consumable: false, damage: 0}
@@ -195,12 +194,10 @@ FUNCTION garage:
 
 FUNCTION car:
     DISPLAY "You open the creaky car door and look inside."
-    IF NOT "car_key" IN picked_up_items:
+    IF NOT "basement_key" IN picked_up_items:
         IF INPUT "you see a key on the seat. pick it up? (yes/no): " == "yes":
-            IF CALL pick_up("car_key"):
+            IF CALL pick_up("basement_key"):
                 CALL fight_spider
-                IF spider_defeated == true:
-                    CALL pick_up("basement_key")
     ELSE:
         DISPLAY "you already got the key here and handled the spider."
 
